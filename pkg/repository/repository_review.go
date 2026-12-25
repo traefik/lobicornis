@@ -29,7 +29,7 @@ const (
 	Dismissed = "DISMISSED"
 )
 
-// hasReviewsApprove check if a PR have the required number of review.
+// hasReviewsApprove checks if a PR has the required number of reviews.
 func (r *Repository) hasReviewsApprove(ctx context.Context, pr *github.PullRequest) error {
 	minReview := r.getMinReview(pr)
 
@@ -76,7 +76,7 @@ func (r *Repository) hasReviewsApprove(ctx context.Context, pr *github.PullReque
 	return nil
 }
 
-// getMinReview Get minimal number of review for an issue.
+// getMinReview Get minimal number of reviews for an issue.
 func (r *Repository) getMinReview(pr *github.PullRequest) int {
 	if r.config.GetMinLightReview() != 0 && hasLabel(pr, r.markers.LightReview) {
 		return r.config.GetMinLightReview()
