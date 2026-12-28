@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/google/go-github/v74/github"
+	"github.com/google/go-github/v94/github"
 	"github.com/rs/zerolog/log"
 	"github.com/traefik/lobicornis/v3/pkg/conf"
 )
@@ -38,9 +38,9 @@ func (f Finder) Search(ctx context.Context, user string, parameters ...Parameter
 	}
 
 	searchOpts := &github.SearchOptions{
-		Sort:        "updated",
-		Order:       "asc",
-		ListOptions: github.ListOptions{PerPage: 100},
+		Sort:    "updated",
+		Order:   "asc",
+		PerPage: 100,
 	}
 
 	overview := make(map[string][]*github.Issue)

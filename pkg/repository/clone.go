@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/google/go-github/v74/github"
+	"github.com/google/go-github/v94/github"
 	"github.com/ldez/go-git-cmd-wrapper/v2/checkout"
 	"github.com/ldez/go-git-cmd-wrapper/v2/clone"
 	"github.com/ldez/go-git-cmd-wrapper/v2/config"
@@ -20,12 +20,6 @@ import (
 type remoteModel struct {
 	url string
 	ref string
-}
-
-type prModel struct {
-	number    int
-	unchanged remoteModel
-	changed   remoteModel
 }
 
 // Clone a clone manager.
@@ -43,7 +37,7 @@ func newClone(gitConfig conf.Git, token string) Clone {
 	}
 }
 
-// PullRequestForMerge Clone a pull request for a merge.
+// PullRequestForMerge Clone a pull request for a merge, and returns the remote name of the PR branch.
 func (c Clone) PullRequestForMerge(ctx context.Context, pr *github.PullRequest) (string, error) {
 	var forkURL string
 	if pr.Base.Repo.GetPrivate() {
@@ -52,74 +46,30 @@ func (c Clone) PullRequestForMerge(ctx context.Context, pr *github.PullRequest) 
 		forkURL = makeRepositoryURL(pr.Head.Repo.GetGitURL(), c.git.SSH, "")
 	}
 
-	model := prModel{
-		number: pr.GetNumber(),
-		// fork
-		unchanged: remoteModel{
-			url: forkURL,
-			ref: pr.Head.GetRef(),
-		},
-		// base
-		changed: remoteModel{
-			url: makeRepositoryURL(pr.Base.Repo.GetGitURL(), c.git.SSH, c.token),
-			ref: pr.Base.GetRef(),
-		},
-	}
+	fork := remoteModel{url: forkURL, ref: pr.Head.GetRef()}
+	base := remoteModel{url: makeRepositoryURL(pr.Base.Repo.GetGitURL(), c.git.SSH, c.token), ref: pr.Base.GetRef()}
 
-	return c.pullRequest(ctx, pr, model)
-}
-
-// PullRequestForUpdate Clone a pull request for an update (rebase).
-func (c Clone) PullRequestForUpdate(ctx context.Context, pr *github.PullRequest) (string, error) {
-	var unchangedURL string
-	if pr.Base.Repo.GetPrivate() {
-		unchangedURL = makeRepositoryURL(pr.Base.Repo.GetGitURL(), c.git.SSH, c.token)
-	} else {
-		unchangedURL = makeRepositoryURL(pr.Base.Repo.GetGitURL(), c.git.SSH, "")
-	}
-
-	model := prModel{
-		number: pr.GetNumber(),
-		// base
-		unchanged: remoteModel{
-			url: unchangedURL,
-			ref: pr.Base.GetRef(),
-		},
-		// fork
-		changed: remoteModel{
-			url: makeRepositoryURL(pr.Head.Repo.GetGitURL(), c.git.SSH, c.token),
-			ref: pr.Head.GetRef(),
-		},
-	}
-
-	return c.pullRequest(ctx, pr, model)
-}
-
-func (c Clone) pullRequest(ctx context.Context, pr *github.PullRequest, prModel prModel) (string, error) {
 	logger := log.Ctx(ctx)
 
 	if isOnMainRepository(pr) {
 		logger.Info().Msg("It's not a fork, it's a branch on the main repository.")
 
-		remoteName := RemoteOrigin
-
-		output, err := c.fromMainRepository(ctx, prModel.changed)
+		output, err := c.fromMainRepository(ctx, base)
 		if err != nil {
 			logger.Error().Err(err).Msg(output)
 			return "", err
 		}
 
-		return remoteName, nil
+		return RemoteOrigin, nil
 	}
 
-	remoteName := RemoteUpstream
-	output, err := c.fromFork(ctx, prModel.changed, prModel.unchanged, remoteName)
+	output, err := c.fromFork(ctx, base, fork, RemoteUpstream)
 	if err != nil {
 		logger.Error().Err(err).Msg(output)
 		return "", err
 	}
 
-	return remoteName, nil
+	return RemoteUpstream, nil
 }
 
 func (c Clone) fromMainRepository(ctx context.Context, remoteModel remoteModel) (string, error) {
@@ -183,12 +133,7 @@ func makeRepositoryURL(url string, ssh bool, token string) string {
 }
 
 func configureGit(ctx context.Context, gitConfig conf.Git) (string, error) {
-	output, err := git.ConfigWithContext(ctx, config.Entry("rebase.autoSquash", "true"))
-	if err != nil {
-		return output, err
-	}
-
-	output, err = git.ConfigWithContext(ctx, config.Entry("push.default", "current"))
+	output, err := git.ConfigWithContext(ctx, config.Entry("push.default", "current"))
 	if err != nil {
 		return output, err
 	}

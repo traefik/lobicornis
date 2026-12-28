@@ -5,7 +5,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/google/go-github/v74/github"
+	"github.com/google/go-github/v94/github"
 	"github.com/rs/zerolog/log"
 )
 
@@ -58,7 +58,7 @@ func (r *Repository) getAggregatedState(ctx context.Context, pr *github.PullRequ
 		return "", err
 	}
 
-	if status == Pending || status == Success || status == Skipped {
+	if status == Pending || status == Success {
 		return status, nil
 	}
 
@@ -69,17 +69,22 @@ func (r *Repository) getAggregatedState(ctx context.Context, pr *github.PullRequ
 func (r *Repository) getStatus(ctx context.Context, pr *github.PullRequest) (string, error) {
 	prRef := pr.Head.GetSHA()
 
-	checks, _, err := r.client.Checks.ListCheckRunsForRef(ctx, r.owner, r.name, prRef, nil)
+	opts := &github.ListCheckRunsOptions{PerPage: 100}
+
+	checks, _, err := r.client.Checks.ListCheckRunsForRef(ctx, r.owner, r.name, prRef, opts)
 	if err != nil {
 		return "", err
 	}
 
 	for _, checkRun := range checks.CheckRuns {
-		if checkRun.GetConclusion() != Success && checkRun.GetConclusion() != Neutral {
-			if checkRun.GetStatus() == InProgress || checkRun.GetStatus() == Queued {
-				return Pending, nil
-			}
+		if checkRun.GetStatus() != Completed {
+			return Pending, nil
+		}
 
+		switch checkRun.GetConclusion() {
+		case Success, Neutral, Skipped:
+			continue
+		default:
 			return checkRun.GetConclusion(), nil
 		}
 	}

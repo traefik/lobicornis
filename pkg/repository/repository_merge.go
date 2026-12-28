@@ -9,7 +9,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/google/go-github/v74/github"
+	"github.com/google/go-github/v94/github"
 	"github.com/ldez/go-git-cmd-wrapper/v2/git"
 	"github.com/ldez/go-git-cmd-wrapper/v2/merge"
 	"github.com/ldez/go-git-cmd-wrapper/v2/push"
@@ -175,20 +175,14 @@ func (r *Repository) fastForward(ctx context.Context, pr *github.PullRequest) (R
 	logger := log.Ctx(ctx)
 	logger.Info().Msg(tempDir)
 
-	output, err := r.clone.PullRequestForMerge(ctx, pr)
+	remoteName, err := r.clone.PullRequestForMerge(ctx, pr)
 	if err != nil {
-		logger.Error().Err(err).Msg(output)
 		return Result{Message: err.Error(), Merged: false}, err
-	}
-
-	remoteName := RemoteUpstream
-	if isOnMainRepository(pr) {
-		remoteName = RemoteOrigin
 	}
 
 	ref := fmt.Sprintf("%s/%s", remoteName, pr.Head.GetRef())
 
-	output, err = git.MergeWithContext(ctx, merge.FfOnly, merge.Commits(ref), git.Debugger(r.debug))
+	output, err := git.MergeWithContext(ctx, merge.FfOnly, merge.Commits(ref), git.Debugger(r.debug))
 	if err != nil {
 		logger.Error().Err(err).Msg(output)
 		return Result{Message: err.Error(), Merged: false}, err

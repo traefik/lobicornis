@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/google/go-github/v74/github"
+	"github.com/google/go-github/v94/github"
 	"github.com/rs/zerolog/log"
 	"github.com/traefik/lobicornis/v3/pkg/conf"
 )
@@ -94,7 +94,7 @@ func (r *Repository) process(ctx context.Context, pr *github.PullRequest) error 
 		return r.manageRetryLabel(ctx, pr, r.retry.OnStatuses, fmt.Errorf("checks status: %w", err))
 	}
 
-	if status == Pending || status == Queued || status == InProgress {
+	if status == Pending {
 		// skip
 		logger.Info().Msg("State: pending. Waiting for the CI.")
 		return nil
@@ -126,8 +126,11 @@ func (r *Repository) process(ctx context.Context, pr *github.PullRequest) error 
 	}
 
 	switch pr.GetMergeableState() {
-	case MergeableStateDraft, MergeableStateBlocked, MergeableStateUnknown:
+	case MergeableStateDraft:
 		return fmt.Errorf("the mergeable state is %q", pr.GetMergeableState())
+	case MergeableStateBlocked, MergeableStateUnknown:
+		// The state can be stale, or a required check may not be reported yet.
+		return r.manageRetryLabel(ctx, pr, r.retry.OnMergeable, fmt.Errorf("the mergeable state is %q", pr.GetMergeableState()))
 	}
 
 	r.cleanRetryLabel(ctx, pr)
@@ -196,7 +199,7 @@ func (r *Repository) addComment(ctx context.Context, pr *github.PullRequest, mes
 		return nil
 	}
 
-	comment := &github.IssueComment{Body: github.Ptr(msg)}
+	comment := github.IssueCommentRequest{Body: msg}
 
 	_, _, err := r.client.Issues.CreateComment(ctx, r.owner, r.name, pr.GetNumber(), comment)
 

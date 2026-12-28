@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/google/go-github/v74/github"
+	"github.com/google/go-github/v94/github"
 	"github.com/ldez/go-git-cmd-wrapper/v2/git"
 	"github.com/ldez/go-git-cmd-wrapper/v2/remote"
 	"github.com/stretchr/testify/assert"
@@ -41,68 +41,6 @@ func scheduleTempDirCleanup(t *testing.T, dir string) {
 
 		_ = os.RemoveAll(dir)
 	})
-}
-
-func TestClone_PullRequestForUpdate(t *testing.T) {
-	testCases := []struct {
-		name                string
-		sameRepo            bool
-		expectedRemoteName  string
-		expectedOriginURL   string
-		expectedUpstreamURL string
-	}{
-		{
-			name:                "PR with 2 different repositories",
-			expectedRemoteName:  "upstream",
-			expectedOriginURL:   "https://github.com/ldez/traefik.git",
-			expectedUpstreamURL: "https://github.com/traefik/traefik.git",
-		},
-		{
-			name:                "PR from main repository",
-			sameRepo:            true,
-			expectedRemoteName:  "origin",
-			expectedOriginURL:   "https://github.com/traefik/traefik.git",
-			expectedUpstreamURL: "https://github.com/traefik/traefik.git",
-		},
-	}
-
-	gitConfig := conf.Git{
-		UserName: "hubert",
-		Email:    "hubert@foo.com",
-		SSH:      false,
-	}
-
-	clone := newClone(gitConfig, "")
-
-	for _, test := range testCases {
-		t.Run(test.name, func(t *testing.T) {
-			dir := t.TempDir()
-			scheduleTempDirCleanup(t, dir)
-			t.Chdir(dir)
-
-			tempDir, err := os.Getwd()
-			require.NoError(t, err)
-
-			t.Log(tempDir)
-
-			pr := createFakePR(test.sameRepo)
-
-			remoteName, err := clone.PullRequestForUpdate(context.Background(), pr)
-			require.NoError(t, err)
-
-			assert.Equal(t, test.expectedRemoteName, remoteName)
-
-			localOriginURL, err := git.Remote(remote.GetURL("origin"))
-			require.NoError(t, err)
-
-			assert.Equal(t, test.expectedOriginURL, strings.TrimSpace(localOriginURL))
-
-			localUpstreamURL, err := git.Remote(remote.GetURL(test.expectedRemoteName))
-			require.NoError(t, err)
-
-			assert.Equal(t, test.expectedUpstreamURL, strings.TrimSpace(localUpstreamURL))
-		})
-	}
 }
 
 func TestClone_PullRequestForMerge(t *testing.T) {
@@ -215,28 +153,28 @@ func Test_makeRepositoryURL(t *testing.T) {
 
 func createFakePR(sameRepo bool) *github.PullRequest {
 	pr := &github.PullRequest{
-		Number: github.Ptr(666),
+		Number: new(666),
 	}
 	pr.Base = &github.PullRequestBranch{
 		Repo: &github.Repository{
-			GitURL: github.Ptr("git://github.com/traefik/traefik.git"),
+			GitURL: new("git://github.com/traefik/traefik.git"),
 		},
-		Ref: github.Ptr("master"),
+		Ref: new("master"),
 	}
 
 	if sameRepo {
 		pr.Head = &github.PullRequestBranch{
 			Repo: &github.Repository{
-				GitURL: github.Ptr("git://github.com/traefik/traefik.git"),
+				GitURL: new("git://github.com/traefik/traefik.git"),
 			},
-			Ref: github.Ptr("v1.3"),
+			Ref: new("v1.3"),
 		}
 	} else {
 		pr.Head = &github.PullRequestBranch{
 			Repo: &github.Repository{
-				GitURL: github.Ptr("git://github.com/ldez/traefik.git"),
+				GitURL: new("git://github.com/ldez/traefik.git"),
 			},
-			Ref: github.Ptr("v1.3"),
+			Ref: new("v1.3"),
 		}
 	}
 

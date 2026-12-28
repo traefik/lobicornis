@@ -58,7 +58,7 @@ default:
   minReview: 0                     # a single tester cannot approve their own PR; 0 = no approval needed
   minLightReview: 0
   needMilestone: false             # skip the milestone gate
-  checkNeedUpToDate: false         # avoid the rebase-via-git-clone path
+  checkNeedUpToDate: false         # avoid the update of the PR branch
   forceNeedUpToDate: false
   allowCloseIssuesOn: []           # RUN 1: empty (deny). RUN 2: add traefik-workshops/repo-b
 
