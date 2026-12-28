@@ -1,7 +1,5 @@
 .PHONY: clean check test build release-test
 
-export GO111MODULE=on
-
 TAG_NAME := $(shell git tag -l --contains HEAD)
 SHA := $(shell git rev-parse --short HEAD)
 VERSION := $(if $(TAG_NAME),$(TAG_NAME),$(SHA))
@@ -29,5 +27,6 @@ build: clean
 release-test:
 	goreleaser --skip=publish --snapshot --clean
 
-image:
-	docker build -t $(IMAGE_NAME) .
+image: export GOOS := linux
+image: build
+	docker build -f buildx.Dockerfile -t $(IMAGE_NAME) .
