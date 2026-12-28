@@ -102,9 +102,9 @@ default:
   forceNeedUpToDate: true
   # Default merge method. (merge|squash|rebase|ff)
   mergeMethod: squash
-  # Minimal number of review (light review).
+  # Minimal number of reviews (light review).
   minLightReview: 0
-  # Minimal number of review.
+  # Minimal number of reviews.
   minReview: 1
   # Forcing PR to have a milestone.
   needMilestone: true

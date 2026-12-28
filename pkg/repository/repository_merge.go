@@ -226,7 +226,7 @@ func getCoAuthors(pr *github.PullRequest) []string {
 	return coAuthors
 }
 
-// isOnMainRepository checks if the branch of the Pull Request in on the main repository.
+// isOnMainRepository checks if the branch of the Pull Request is on the main repository.
 func isOnMainRepository(pr *github.PullRequest) bool {
 	return pr.Base.Repo.GetGitURL() == pr.Head.Repo.GetGitURL()
 }
