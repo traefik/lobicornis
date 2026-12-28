@@ -3,7 +3,7 @@ package repository
 import (
 	"testing"
 
-	"github.com/google/go-github/v74/github"
+	"github.com/google/go-github/v94/github"
 	"github.com/stretchr/testify/assert"
 	"github.com/traefik/lobicornis/v3/pkg/conf"
 )
@@ -74,7 +74,7 @@ Goat port-salut st. agur blue cheese camembert de normandie manchego.
 			t.Parallel()
 
 			pr := &github.PullRequest{
-				Body: github.Ptr(test.body),
+				Body: new(test.body),
 			}
 
 			coAuthors := getCoAuthors(pr)
@@ -153,7 +153,7 @@ func TestRepository_getMergeMethod(t *testing.T) {
 					MergeMethodPrefix: test.mergeMethodPrefix,
 				},
 				config: conf.RepoConfig{
-					MergeMethod: conf.String(test.defaultMergeMethod),
+					MergeMethod: new(test.defaultMergeMethod),
 				},
 			}
 
@@ -177,9 +177,9 @@ func makePullRequestWithLabels(labelNames []string, issueNumber int) *github.Pul
 	var labels []*github.Label
 	for _, labelName := range labelNames {
 		labels = append(labels, &github.Label{
-			Name: github.Ptr(labelName),
+			Name: labelName,
 		})
 	}
 
-	return &github.PullRequest{Labels: labels, Number: github.Ptr(issueNumber)}
+	return &github.PullRequest{Labels: labels, Number: new(issueNumber)}
 }
