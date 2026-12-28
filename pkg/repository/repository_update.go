@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"strings"
@@ -38,7 +39,8 @@ func (r *Repository) update(ctx context.Context, pr *github.PullRequest) error {
 		}
 
 		_, _, err := r.client.PullRequests.UpdateBranch(ctx, pr.Base.Repo.Owner.GetLogin(), pr.Base.Repo.GetName(), pr.GetNumber(), github.UpdatePullRequestBranchRequest{})
-		if err != nil {
+		// GitHub updates the branch in the background and answers 202, which go-github reports as an error.
+		if _, ok := errors.AsType[*github.AcceptedError](err); err != nil && !ok {
 			return fmt.Errorf("update branch: %w", err)
 		}
 

@@ -37,7 +37,8 @@ func TestRepository_getAggregatedState(t *testing.T) {
 	for _, test := range testCases {
 		t.Run(test.desc, func(t *testing.T) {
 			mux := http.NewServeMux()
-			mux.HandleFunc("GET /repos/traefik/test/commits/abc/check-runs", func(rw http.ResponseWriter, _ *http.Request) {
+			mux.HandleFunc("GET /repos/traefik/test/commits/abc/check-runs", func(rw http.ResponseWriter, req *http.Request) {
+				assert.Equal(t, "100", req.URL.Query().Get("per_page"))
 				_, _ = rw.Write([]byte(`{"check_runs":[` + test.checks + `]}`))
 			})
 			mux.HandleFunc("GET /repos/traefik/test/commits/abc/status", func(rw http.ResponseWriter, _ *http.Request) {

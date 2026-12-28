@@ -69,7 +69,9 @@ func (r *Repository) getAggregatedState(ctx context.Context, pr *github.PullRequ
 func (r *Repository) getStatus(ctx context.Context, pr *github.PullRequest) (string, error) {
 	prRef := pr.Head.GetSHA()
 
-	checks, _, err := r.client.Checks.ListCheckRunsForRef(ctx, r.owner, r.name, prRef, nil)
+	opts := &github.ListCheckRunsOptions{PerPage: 100}
+
+	checks, _, err := r.client.Checks.ListCheckRunsForRef(ctx, r.owner, r.name, prRef, opts)
 	if err != nil {
 		return "", err
 	}
