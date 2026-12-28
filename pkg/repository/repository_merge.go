@@ -9,7 +9,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/google/go-github/v74/github"
+	"github.com/google/go-github/v94/github"
 	"github.com/ldez/go-git-cmd-wrapper/v2/git"
 	"github.com/ldez/go-git-cmd-wrapper/v2/merge"
 	"github.com/ldez/go-git-cmd-wrapper/v2/push"
@@ -88,6 +88,8 @@ func (r *Repository) merge(ctx context.Context, pr *github.PullRequest, mergeMet
 
 		labelsToRemove := []string{
 			r.markers.NeedMerge,
+			r.markers.NeedDesignReview,
+			r.markers.NeedReview,
 			r.markers.LightReview,
 			r.markers.MergeMethodPrefix + conf.MergeMethodSquash,
 			r.markers.MergeMethodPrefix + conf.MergeMethodMerge,

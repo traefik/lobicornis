@@ -44,6 +44,8 @@ type Server struct {
 type Markers struct {
 	LightReview       string `yaml:"lightReview,omitempty"`
 	NeedMerge         string `yaml:"needMerge,omitempty"`
+	NeedDesignReview  string `yaml:"needDesignReview,omitempty"`
+	NeedReview        string `yaml:"needReview,omitempty"`
 	MergeInProgress   string `yaml:"mergeInProgress,omitempty"`
 	MergeMethodPrefix string `yaml:"mergeMethodPrefix,omitempty"`
 	MergeRetryPrefix  string `yaml:"mergeRetryPrefix,omitempty"`
@@ -77,12 +79,12 @@ func Load(filename string) (Configuration, error) {
 		Github: Github{
 			Token: os.Getenv("GITHUB_TOKEN"),
 		},
-		Server: Server{
-			Port: 80,
-		},
+		Server: Server{Port: 80},
 		Markers: Markers{
 			LightReview:       "bot/light-review",
 			NeedMerge:         "status/3-needs-merge",
+			NeedDesignReview:  "status/1-needs-design-review",
+			NeedReview:        "status/2-needs-review",
 			MergeInProgress:   "status/4-merge-in-progress",
 			MergeMethodPrefix: "bot/merge-method-",
 			MergeRetryPrefix:  "bot/merge-retry-",
@@ -94,14 +96,14 @@ func Load(filename string) (Configuration, error) {
 			Interval: 1 * time.Minute,
 		},
 		Default: RepoConfig{
-			MergeMethod:       String("squash"),
-			MinLightReview:    Int(0),
-			MinReview:         Int(1),
-			NeedMilestone:     Bool(true),
-			CheckNeedUpToDate: Bool(false),
-			ForceNeedUpToDate: Bool(true),
-			AddErrorInComment: Bool(false),
-			CommitMessage:     String("empty"),
+			MergeMethod:       new("squash"),
+			MinLightReview:    new(0),
+			MinReview:         new(1),
+			NeedMilestone:     new(true),
+			CheckNeedUpToDate: new(false),
+			ForceNeedUpToDate: new(true),
+			AddErrorInComment: new(false),
+			CommitMessage:     new("empty"),
 		},
 		Extra: Extra{
 			LogLevel: "info",
@@ -174,6 +176,8 @@ func validate(cfg Configuration) error {
 		"git.email":                 cfg.Git.Email,
 		"git.userName":              cfg.Git.UserName,
 		"markers.needMerge":         cfg.Markers.NeedMerge,
+		"markers.needDesignReview":  cfg.Markers.NeedDesignReview,
+		"markers.needReview":        cfg.Markers.NeedReview,
 		"markers.mergeInProgress":   cfg.Markers.MergeInProgress,
 		"markers.lightReview":       cfg.Markers.LightReview,
 		"markers.mergeMethodPrefix": cfg.Markers.MergeMethodPrefix,
@@ -202,12 +206,3 @@ func validate(cfg Configuration) error {
 
 	return nil
 }
-
-// String convert a string to a string pointer.
-func String(v string) *string { return &v }
-
-// Int convert a int to a int pointer.
-func Int(v int) *int { return &v }
-
-// Bool convert a bool to a bool pointer.
-func Bool(v bool) *bool { return &v }
