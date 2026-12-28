@@ -4,9 +4,10 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"slices"
 	"strings"
 
-	"github.com/google/go-github/v74/github"
+	"github.com/google/go-github/v94/github"
 	"github.com/rs/zerolog/log"
 )
 
@@ -19,7 +20,7 @@ func (r *Repository) removeLabels(ctx context.Context, pr numbered, labelsToRemo
 
 	var newLabels []string
 	for _, lbl := range freshIssue.Labels {
-		if !contains(labelsToRemove, lbl.GetName()) {
+		if !slices.Contains(labelsToRemove, lbl.GetName()) {
 			newLabels = append(newLabels, lbl.GetName())
 		}
 	}
@@ -100,13 +101,4 @@ func findLabelNameWithPrefix(labels []*github.Label, prefix string) string {
 	}
 
 	return ""
-}
-
-func contains(values []string, value string) bool {
-	for _, val := range values {
-		if value == val {
-			return true
-		}
-	}
-	return false
 }

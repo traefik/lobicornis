@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/google/go-github/v74/github"
+	"github.com/google/go-github/v94/github"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -283,9 +283,9 @@ func Test_isAutoLinked(t *testing.T) {
 
 			pr := &github.PullRequest{
 				Base: &github.PullRequestBranch{
-					Ref: github.Ptr(test.baseRef),
+					Ref: new(test.baseRef),
 					Repo: &github.Repository{
-						DefaultBranch: github.Ptr(test.defaultBranch),
+						DefaultBranch: new(test.defaultBranch),
 					},
 				},
 			}

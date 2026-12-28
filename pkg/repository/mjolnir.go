@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/google/go-github/v74/github"
+	"github.com/google/go-github/v94/github"
 	"github.com/rs/zerolog/log"
 )
 
@@ -108,8 +108,8 @@ func (m Mjolnir) isAutoLinked(pr *github.PullRequest, ref issueRef) bool {
 }
 
 func (m Mjolnir) closeIssue(ctx context.Context, pr *github.PullRequest, ref issueRef) error {
-	issueRequest := &github.IssueRequest{
-		State: github.Ptr("closed"),
+	issueRequest := github.UpdateIssueRequest{
+		State: new("closed"),
 	}
 
 	// Only carry the PR milestone over to issues in the same repository:
@@ -118,14 +118,12 @@ func (m Mjolnir) closeIssue(ctx context.Context, pr *github.PullRequest, ref iss
 		issueRequest.Milestone = pr.Milestone.Number
 	}
 
-	_, _, err := m.client.Issues.Edit(ctx, ref.owner, ref.name, ref.number, issueRequest)
+	_, _, err := m.client.Issues.Update(ctx, ref.owner, ref.name, ref.number, issueRequest)
 	return err
 }
 
 func (m Mjolnir) addComment(ctx context.Context, ref issueRef, message string) error {
-	issueComment := &github.IssueComment{
-		Body: github.Ptr(message),
-	}
+	issueComment := github.IssueCommentRequest{Body: message}
 
 	_, _, err := m.client.Issues.CreateComment(ctx, ref.owner, ref.name, ref.number, issueComment)
 	return err

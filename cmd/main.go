@@ -5,18 +5,16 @@ import (
 	"flag"
 	"fmt"
 	"net/http"
-	"net/url"
 	"os"
 	"strconv"
 	"strings"
 
-	"github.com/google/go-github/v74/github"
+	"github.com/google/go-github/v94/github"
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
 	"github.com/traefik/lobicornis/v3/pkg/conf"
 	"github.com/traefik/lobicornis/v3/pkg/repository"
 	"github.com/traefik/lobicornis/v3/pkg/search"
-	"golang.org/x/oauth2"
 )
 
 func main() {
@@ -97,7 +95,10 @@ func launch(cfg conf.Configuration) error {
 func run(cfg conf.Configuration) error {
 	ctx := context.Background()
 
-	client := newGitHubClient(ctx, cfg.Github.Token, cfg.Github.URL)
+	client, err := newGitHubClient(cfg.Github.Token, cfg.Github.URL)
+	if err != nil {
+		return fmt.Errorf("unable to create the GitHub client: %w", err)
+	}
 
 	finder := search.New(client, cfg.Markers, cfg.Retry)
 
@@ -152,24 +153,18 @@ func run(cfg conf.Configuration) error {
 }
 
 // newGitHubClient create a new GitHub client.
-func newGitHubClient(ctx context.Context, token string, gitHubURL string) *github.Client {
-	var tc *http.Client
+func newGitHubClient(token, gitHubURL string) (*github.Client, error) {
+	var opts []github.ClientOptionsFunc
 
-	if len(token) != 0 {
-		ts := oauth2.StaticTokenSource(&oauth2.Token{AccessToken: token})
-		tc = oauth2.NewClient(ctx, ts)
+	if token != "" {
+		opts = append(opts, github.WithAuthToken(token))
 	}
-
-	client := github.NewClient(tc)
 
 	if gitHubURL != "" {
-		baseURL, err := url.Parse(gitHubURL)
-		if err == nil {
-			client.BaseURL = baseURL
-		}
+		opts = append(opts, github.WithURLs(&gitHubURL, nil))
 	}
 
-	return client
+	return github.NewClient(opts...)
 }
 
 func getRepoConfig(cfg conf.Configuration, repoName string) conf.RepoConfig {
