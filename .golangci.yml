@@ -8,7 +8,9 @@ linters:
     - err113
     - exhaustive
     - exhaustruct
+    - exhaustruct_v5
     - gocognit
+    - gomodguard # replaced by gomodguard_v2
     - lll
     - mnd
     - nestif
@@ -44,16 +46,21 @@ linters:
         - shadow
     misspell:
       locale: US
+    modernize:
+      disable:
+        - stringsbuilder
     perfsprint:
       err-error: true
       errorf: true
       sprintf1: true
       strconcat: false
+      concat-loop: false
   exclusions:
     generated: lax
     rules:
       - linters:
           - funlen
+          - goconst
         path: (.+)_test.go
       - path: cmd/version.go
         text: (version|date|commit) is a global variable

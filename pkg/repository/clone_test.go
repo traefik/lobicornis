@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/google/go-github/v74/github"
+	"github.com/google/go-github/v94/github"
 	"github.com/ldez/go-git-cmd-wrapper/v2/git"
 	"github.com/ldez/go-git-cmd-wrapper/v2/remote"
 	"github.com/stretchr/testify/assert"
@@ -215,28 +215,28 @@ func Test_makeRepositoryURL(t *testing.T) {
 
 func createFakePR(sameRepo bool) *github.PullRequest {
 	pr := &github.PullRequest{
-		Number: github.Ptr(666),
+		Number: new(666),
 	}
 	pr.Base = &github.PullRequestBranch{
 		Repo: &github.Repository{
-			GitURL: github.Ptr("git://github.com/traefik/traefik.git"),
+			GitURL: new("git://github.com/traefik/traefik.git"),
 		},
-		Ref: github.Ptr("master"),
+		Ref: new("master"),
 	}
 
 	if sameRepo {
 		pr.Head = &github.PullRequestBranch{
 			Repo: &github.Repository{
-				GitURL: github.Ptr("git://github.com/traefik/traefik.git"),
+				GitURL: new("git://github.com/traefik/traefik.git"),
 			},
-			Ref: github.Ptr("v1.3"),
+			Ref: new("v1.3"),
 		}
 	} else {
 		pr.Head = &github.PullRequestBranch{
 			Repo: &github.Repository{
-				GitURL: github.Ptr("git://github.com/ldez/traefik.git"),
+				GitURL: new("git://github.com/ldez/traefik.git"),
 			},
-			Ref: github.Ptr("v1.3"),
+			Ref: new("v1.3"),
 		}
 	}
 

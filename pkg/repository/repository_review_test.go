@@ -18,8 +18,8 @@ func TestRepository_getMinReview(t *testing.T) {
 		{
 			name: "with light review label",
 			config: conf.RepoConfig{
-				MinReview:      conf.Int(3),
-				MinLightReview: conf.Int(1),
+				MinReview:      new(3),
+				MinLightReview: new(1),
 			},
 			markers: conf.Markers{
 				LightReview: "bot/light-review",
@@ -30,8 +30,8 @@ func TestRepository_getMinReview(t *testing.T) {
 		{
 			name: "without light review label",
 			config: conf.RepoConfig{
-				MinReview:      conf.Int(3),
-				MinLightReview: conf.Int(1),
+				MinReview:      new(3),
+				MinLightReview: new(1),
 			},
 			markers: conf.Markers{
 				LightReview: "bot/light-review",

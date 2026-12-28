@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/google/go-github/v74/github"
+	"github.com/google/go-github/v94/github"
 )
 
 const (
@@ -14,10 +14,8 @@ const (
 	Success = "success"
 	// Neutral Check state.
 	Neutral = "neutral"
-	// InProgress Check state.
-	InProgress = "in_progress"
-	// Queued Check state.
-	Queued = "queued"
+	// Completed Check status.
+	Completed = "completed"
 	// Skipped Check state.
 	Skipped = "skipped"
 
