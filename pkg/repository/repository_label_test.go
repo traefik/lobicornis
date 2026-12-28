@@ -20,7 +20,7 @@ func TestRepository_merge_removesLabels(t *testing.T) {
 		_, _ = rw.Write([]byte(`{"merged":true}`))
 	})
 	mux.HandleFunc("GET /repos/traefik/test/issues/1", func(rw http.ResponseWriter, _ *http.Request) {
-		_, _ = rw.Write([]byte(`{"labels":[{"name":"area/foo"},{"name":"needs-review"},{"name":"needs-merge"}]}`))
+		_, _ = rw.Write([]byte(`{"labels":[{"name":"area/foo"},{"name":"needs-design-review"},{"name":"needs-review"},{"name":"needs-merge"}]}`))
 	})
 	mux.HandleFunc("PUT /repos/traefik/test/issues/1/labels", func(rw http.ResponseWriter, req *http.Request) {
 		assert.NoError(t, json.NewDecoder(req.Body).Decode(&labels))
@@ -33,7 +33,7 @@ func TestRepository_merge_removesLabels(t *testing.T) {
 	client, err := github.NewClient(github.WithURLs(&server.URL, nil))
 	require.NoError(t, err)
 
-	markers := conf.Markers{NeedMerge: "needs-merge", NeedReview: "needs-review"}
+	markers := conf.Markers{NeedMerge: "needs-merge", NeedDesignReview: "needs-design-review", NeedReview: "needs-review"}
 	r := New(client, "traefik/test", "", markers, conf.Retry{}, conf.Git{}, conf.RepoConfig{}, conf.Extra{})
 
 	err = r.merge(t.Context(), &github.PullRequest{Number: new(1), MaintainerCanModify: new(true)}, conf.MergeMethodMerge)

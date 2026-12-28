@@ -88,6 +88,7 @@ func (r *Repository) merge(ctx context.Context, pr *github.PullRequest, mergeMet
 
 		labelsToRemove := []string{
 			r.markers.NeedMerge,
+			r.markers.NeedDesignReview,
 			r.markers.NeedReview,
 			r.markers.LightReview,
 			r.markers.MergeMethodPrefix + conf.MergeMethodSquash,

@@ -19,6 +19,7 @@ extra:
 markers:
   lightReview: bot/light-review
   needMerge: status/3-needs-merge
+  needDesignReview: status/1-needs-design-review
   needReview: status/2-needs-review
   mergeInProgress: status/4-merge-in-progress
   mergeMethodPrefix: bot/merge-method-

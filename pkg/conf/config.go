@@ -44,6 +44,7 @@ type Server struct {
 type Markers struct {
 	LightReview       string `yaml:"lightReview,omitempty"`
 	NeedMerge         string `yaml:"needMerge,omitempty"`
+	NeedDesignReview  string `yaml:"needDesignReview,omitempty"`
 	NeedReview        string `yaml:"needReview,omitempty"`
 	MergeInProgress   string `yaml:"mergeInProgress,omitempty"`
 	MergeMethodPrefix string `yaml:"mergeMethodPrefix,omitempty"`
@@ -82,6 +83,7 @@ func Load(filename string) (Configuration, error) {
 		Markers: Markers{
 			LightReview:       "bot/light-review",
 			NeedMerge:         "status/3-needs-merge",
+			NeedDesignReview:  "status/1-needs-design-review",
 			NeedReview:        "status/2-needs-review",
 			MergeInProgress:   "status/4-merge-in-progress",
 			MergeMethodPrefix: "bot/merge-method-",
@@ -174,6 +176,7 @@ func validate(cfg Configuration) error {
 		"git.email":                 cfg.Git.Email,
 		"git.userName":              cfg.Git.UserName,
 		"markers.needMerge":         cfg.Markers.NeedMerge,
+		"markers.needDesignReview":  cfg.Markers.NeedDesignReview,
 		"markers.needReview":        cfg.Markers.NeedReview,
 		"markers.mergeInProgress":   cfg.Markers.MergeInProgress,
 		"markers.lightReview":       cfg.Markers.LightReview,
