@@ -80,6 +80,8 @@ markers:
   needHumanMerge: bot/need-human-merge
   # Label use when you want the bot perform a merge.
   needMerge: status/3-needs-merge
+  # Label removed by the bot when the PR is merged.
+  needReview: status/2-needs-review
   # Label use when a PR must not be merge.
   noMerge: bot/no-merge
 

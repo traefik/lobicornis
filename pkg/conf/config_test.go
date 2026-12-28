@@ -35,6 +35,7 @@ func TestLoad(t *testing.T) {
 				Markers: Markers{
 					LightReview:       "bot/light-review",
 					NeedMerge:         "status/3-needs-merge",
+					NeedReview:        "status/2-needs-review",
 					MergeInProgress:   "status/4-merge-in-progress",
 					MergeMethodPrefix: "bot/merge-method-",
 					MergeRetryPrefix:  "bot/merge-retry-",
@@ -106,6 +107,7 @@ func TestLoad(t *testing.T) {
 				Markers: Markers{
 					LightReview:       "bot/ooo",
 					NeedMerge:         "status/3-needs-merge",
+					NeedReview:        "status/2-needs-review",
 					MergeInProgress:   "status/4-merge-in-progress",
 					MergeMethodPrefix: "bot/merge-method-",
 					MergeRetryPrefix:  "bot/merge-retry-",

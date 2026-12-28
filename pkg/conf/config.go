@@ -44,6 +44,7 @@ type Server struct {
 type Markers struct {
 	LightReview       string `yaml:"lightReview,omitempty"`
 	NeedMerge         string `yaml:"needMerge,omitempty"`
+	NeedReview        string `yaml:"needReview,omitempty"`
 	MergeInProgress   string `yaml:"mergeInProgress,omitempty"`
 	MergeMethodPrefix string `yaml:"mergeMethodPrefix,omitempty"`
 	MergeRetryPrefix  string `yaml:"mergeRetryPrefix,omitempty"`
@@ -77,12 +78,11 @@ func Load(filename string) (Configuration, error) {
 		Github: Github{
 			Token: os.Getenv("GITHUB_TOKEN"),
 		},
-		Server: Server{
-			Port: 80,
-		},
+		Server: Server{Port: 80},
 		Markers: Markers{
 			LightReview:       "bot/light-review",
 			NeedMerge:         "status/3-needs-merge",
+			NeedReview:        "status/2-needs-review",
 			MergeInProgress:   "status/4-merge-in-progress",
 			MergeMethodPrefix: "bot/merge-method-",
 			MergeRetryPrefix:  "bot/merge-retry-",
@@ -174,6 +174,7 @@ func validate(cfg Configuration) error {
 		"git.email":                 cfg.Git.Email,
 		"git.userName":              cfg.Git.UserName,
 		"markers.needMerge":         cfg.Markers.NeedMerge,
+		"markers.needReview":        cfg.Markers.NeedReview,
 		"markers.mergeInProgress":   cfg.Markers.MergeInProgress,
 		"markers.lightReview":       cfg.Markers.LightReview,
 		"markers.mergeMethodPrefix": cfg.Markers.MergeMethodPrefix,

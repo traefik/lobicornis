@@ -106,6 +106,7 @@ func (r *Repository) process(ctx context.Context, pr *github.PullRequest) error 
 		labelsToRemove := []string{
 			r.markers.MergeInProgress,
 			r.markers.NeedMerge,
+			r.markers.NeedReview,
 			r.markers.LightReview,
 			r.markers.MergeMethodPrefix + conf.MergeMethodSquash,
 			r.markers.MergeMethodPrefix + conf.MergeMethodMerge,
