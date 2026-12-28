@@ -94,14 +94,14 @@ func Load(filename string) (Configuration, error) {
 			Interval: 1 * time.Minute,
 		},
 		Default: RepoConfig{
-			MergeMethod:       String("squash"),
-			MinLightReview:    Int(0),
-			MinReview:         Int(1),
-			NeedMilestone:     Bool(true),
-			CheckNeedUpToDate: Bool(false),
-			ForceNeedUpToDate: Bool(true),
-			AddErrorInComment: Bool(false),
-			CommitMessage:     String("empty"),
+			MergeMethod:       new("squash"),
+			MinLightReview:    new(0),
+			MinReview:         new(1),
+			NeedMilestone:     new(true),
+			CheckNeedUpToDate: new(false),
+			ForceNeedUpToDate: new(true),
+			AddErrorInComment: new(false),
+			CommitMessage:     new("empty"),
 		},
 		Extra: Extra{
 			LogLevel: "info",
@@ -202,12 +202,3 @@ func validate(cfg Configuration) error {
 
 	return nil
 }
-
-// String convert a string to a string pointer.
-func String(v string) *string { return &v }
-
-// Int convert a int to a int pointer.
-func Int(v int) *int { return &v }
-
-// Bool convert a bool to a bool pointer.
-func Bool(v bool) *bool { return &v }
